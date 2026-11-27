@@ -1,0 +1,110 @@
+digraph db_schema {
+    rankdir=LR;
+    graph [fontname="Helvetica"];
+    node  [fontname="Helvetica", shape=box];
+    edge  [fontname="Helvetica"];
+
+    /* ============================
+       Core Logistics
+       ============================ */
+
+    Shipment [
+        label="Shipment\n(uuid PK)\n\ndeal_number\nstatus\ncreated_at\nupdated_at"
+    ];
+
+    Chain [
+        label="Chain\n(id PK)\n\nstatus\ncreated_at"
+    ];
+
+    Vessel [
+        label="Vessel\n(id PK)\n\nimo (unique)\nname\nvessel_type"
+    ];
+
+    Port [
+        label="Port\n(id PK)\n\nname\ncountry\nregion"
+    ];
+
+    Operator [
+        label="Operator\n(id PK)\n\nfirst_name\nlast_name"
+    ];
+
+    /* ============================
+       Shipment Children
+       ============================ */
+
+    BillOfLading [
+        label="BillOfLading\n(id PK)\n\nnumber\ndate\nproduct\nquantity_mt\ncurrency"
+    ];
+
+    Coverage [
+        label="Coverage\n(id PK)\n\nvalue_margin\nordinary_risks_rate\nwar_risks_rate\ndate"
+    ];
+
+    /* ============================
+       Insurance
+       ============================ */
+
+    Policy [
+        label="Policy\n(id PK)\n\nnumber\ninception\nexpiry"
+    ];
+
+    Company [
+        label="Company\n(id PK)\n\nname (unique)\ncountry"
+    ];
+
+    /* ============================
+       Documents
+       ============================ */
+
+    Document [
+        label="Document\n(id PK)\n\nfilename\ncategory\nnumber\ndate"
+    ];
+
+    /* ============================
+       Relationships (FKs)
+       ============================ */
+
+    /* Shipment relations */
+    Shipment -> Vessel   [label="vessel_id", ondelete="RESTRICT"];
+    Shipment -> Port     [label="loadport_id", ondelete="RESTRICT"];
+    Shipment -> Port     [label="disport_id", ondelete="RESTRICT"];
+    Shipment -> Operator [label="operator_id", ondelete="RESTRICT"];
+    Shipment -> Chain    [label="chain_id", ondelete="RESTRICT"];
+
+    Shipment -> BillOfLading [label="1 → N", ondelete="CASCADE"];
+    Shipment -> Coverage     [label="1 → 1", ondelete="CASCADE"];
+
+    /* Insurance relations */
+    Coverage -> Policy  [label="policy_id", ondelete="SET NULL"];
+    Policy -> Company   [label="provider_id", ondelete="RESTRICT"];
+    Policy -> Company   [label="insured_id", ondelete="RESTRICT"];
+
+    /* Documents */
+    Vessel  -> Document [label="1 → N", ondelete="CASCADE"];
+    Company -> Document [label="provider_id", ondelete="SET NULL"];
+
+    /* ============================
+       Visual Clustering
+       ============================ */
+
+    subgraph cluster_logistics {
+        label="Logistics";
+        Shipment;
+        Chain;
+        Vessel;
+        Port;
+        Operator;
+    }
+
+    subgraph cluster_insurance {
+        label="Insurance";
+        Coverage;
+        Policy;
+        Company;
+    }
+
+    subgraph cluster_documents {
+        label="Documents";
+        Document;
+    }
+}

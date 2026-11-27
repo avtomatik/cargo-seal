@@ -1,37 +1,52 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "cargo-seal"
-version = "0.1.0"
-description = "Marine cargo insurance tracking system with vessel and shipment declaration support."
-authors = [{ name = "Your Name", email = "your@email.com" }]
+version = "0.3.0"
+description = "Marine cargo insurance declaration intake and reporting"
 readme = "README.md"
-requires-python = ">=3.10"
-license = { text = "MIT" }
-
+requires-python = ">=3.13"
 dependencies = [
-    "fastapi",
-    "uvicorn[standard]",
-    "pydantic",
-    "sqlalchemy",
-    "alembic",
-    "python-multipart",
-    "jinja2",
-    "openpyxl",
-    "pandas"
+    "mergefolio==0.1.0",
+    "textloom>=0.1.0,<0.2",
+    "alembic>=1.14,<2",
+    "defusedxml>=0.7,<1",
+    "fastapi>=0.115,<1",
+    "openpyxl>=3.1.5,<4",
+    "python-multipart>=0.0.20,<1",
+    "sqlalchemy>=2.0.36,<3",
+    "uvicorn>=0.34,<1",
+    "tzdata>=2025.1",
 ]
 
-[tool.setuptools]
-packages = ["app"]
+[project.optional-dependencies]
+dev = ["python-docx>=1.2,<2", "pytest>=8.3,<10", "httpx>=0.28,<1", "ruff>=0.11,<1"]
+postgres = ["psycopg[binary]>=3.2,<4"]
 
-[tool.black]
-line-length = 79
-target-version = ['py310']
+[project.scripts]
+cargo-seal = "cargo_seal.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cargo_seal = ["resources/*.toml", "persistence/migrations/script.py.mako"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
 
 [tool.ruff]
-line-length = 79
+line-length = 100
+target-version = "py313"
 
-[tool.mypy]
-plugins = []
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
 
-[build-system]
-requires = ["setuptools>=61.0"]
-build-backend = "setuptools.build_meta"
+[tool.ruff.lint.isort]
+known-first-party = ["cargo_seal", "conftest"]
+
+[tool.uv.sources]
+mergefolio = { path = "packages/mergefolio" }

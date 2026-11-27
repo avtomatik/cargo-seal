@@ -1,0 +1,34 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install ${{ matrix.python }}
+      - run: uv sync --python ${{ matrix.python }} --extra dev
+      - run: uv run --extra dev ruff check .
+      - run: uv run --extra dev pytest
+      - run: uv run --extra dev pytest packages/mergefolio/tests
+      - run: ./ops/scripts/showcase.sh
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose up --build -d
+      - run: |
+          for i in $(seq 1 30); do
+            curl --fail --silent http://127.0.0.1:8000/health && exit 0
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+      - run: docker compose exec -T api cargo-seal ingest /app/fixtures/forms/declaration-v22.xlsx
+      - run: docker compose exec -T api cargo-seal draft 1 /app/fixtures/templates/request-draft.docx /app/var/demo.docx --repeat-bills
+      - if: always()
+        run: docker compose down -v

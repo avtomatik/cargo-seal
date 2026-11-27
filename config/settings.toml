@@ -1,0 +1,22 @@
+[storage]
+# Relative paths resolve against the directory containing this configuration file.
+database_url = "sqlite:///../var/cargo-seal.sqlite3"
+report_dir = "../var/reports"
+
+[ingestion]
+max_upload_bytes = 10485760
+max_uncompressed_bytes = 67108864
+max_bill_rows = 10000
+# forms_file = "custom-forms.toml"  # optional, otherwise bundled contracts
+
+[reporting]
+timezone = "UTC"
+# Monday, at 08:00 local time, report on the previous Monday–Sunday.
+hour = 8
+minute = 0
+poll_seconds = 60
+
+[vessels]
+# Optional, operator-reviewed exact-name list; empty means not configured.
+# Matching does not establish authenticity, current class or eligibility.
+agreed_class_providers = []

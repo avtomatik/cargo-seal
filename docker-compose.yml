@@ -1,0 +1,38 @@
+name: cargo-seal
+x-app: &app
+  image: cargo-seal:0.3.0
+  build:
+    context: .
+  volumes:
+    - cargo-data:/app/var
+    - ./config/settings.toml:/app/config/settings.toml:ro
+  init: true
+services:
+  migrate:
+    <<: *app
+    command: [db, upgrade]
+    restart: "no"
+  api:
+    <<: *app
+    command: [serve, --host, 0.0.0.0]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+  scheduler:
+    <<: *app
+    command: [scheduler]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+volumes:
+  cargo-data:

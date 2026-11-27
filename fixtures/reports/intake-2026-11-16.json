@@ -1,0 +1,74 @@
+{
+  "basis": "Accepted unique workbook submissions by received_at; not bound coverage",
+  "bill_count": 10,
+  "forms": {
+    "14": 1,
+    "15": 1,
+    "16": 1,
+    "20": 1,
+    "22": 1
+  },
+  "report_schema": 1,
+  "request_count": 5,
+  "requests": [
+    {
+      "deal_number": "DEMO-14",
+      "form_version": "14",
+      "id": 1,
+      "received_at": "2026-11-18T12:00:00.000000+00:00",
+      "total_value_usd_100": "1500000",
+      "total_weight_mt": "1500",
+      "vessel_imo": "9999993",
+      "warnings": []
+    },
+    {
+      "deal_number": "DEMO-15",
+      "form_version": "15",
+      "id": 2,
+      "received_at": "2026-11-18T12:00:00.000000+00:00",
+      "total_value_usd_100": "1500000",
+      "total_weight_mt": "1500",
+      "vessel_imo": "9999993",
+      "warnings": []
+    },
+    {
+      "deal_number": null,
+      "form_version": "16",
+      "id": 3,
+      "received_at": "2026-11-18T12:00:00.000000+00:00",
+      "total_value_usd_100": "1500000",
+      "total_weight_mt": "1500",
+      "vessel_imo": "9999993",
+      "warnings": [
+        "deal_number: not supplied",
+        "insured: not supplied"
+      ]
+    },
+    {
+      "deal_number": "DEMO-20",
+      "form_version": "20",
+      "id": 4,
+      "received_at": "2026-11-18T12:00:00.000000+00:00",
+      "total_value_usd_100": "1500000",
+      "total_weight_mt": "1500",
+      "vessel_imo": "9999993",
+      "warnings": []
+    },
+    {
+      "deal_number": "DEMO-22",
+      "form_version": "22",
+      "id": 5,
+      "received_at": "2026-11-18T12:00:00.000000+00:00",
+      "total_value_usd_100": "1500000",
+      "total_weight_mt": "1500",
+      "vessel_imo": "9999993",
+      "warnings": []
+    }
+  ],
+  "timezone": "UTC",
+  "total_value_usd_100": "7500000",
+  "total_weight_mt": "7500",
+  "warning_count": 2,
+  "week_end_exclusive": "2026-11-23",
+  "week_start": "2026-11-16"
+}

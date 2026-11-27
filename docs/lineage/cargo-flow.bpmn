@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" id="Definitions" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="shipment_process" name="Shipment and Vessel Data Flow" isExecutable="true">
+  
+    <!-- Frontend Submission -->
+    <bpmn:startEvent id="StartFrontendSubmission" name="Frontend Submission">
+      <bpmn:outgoing>FlowFrontendValidation</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="FrontendValidation" name="Frontend Validation" >
+      <bpmn:incoming>FlowFrontendValidation</bpmn:incoming>
+      <bpmn:outgoing>FlowValidDataToFastAPI</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="SendConfirmationEmail" name="Send Confirmation Email" >
+      <bpmn:incoming>FlowSendConfirmationEmail</bpmn:incoming>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="FlowFrontendValidation" sourceRef="StartFrontendSubmission" targetRef="FrontendValidation" />
+    <bpmn:sequenceFlow id="FlowValidDataToFastAPI" sourceRef="FrontendValidation" targetRef="FastAPIIngestion" />
+    <bpmn:sequenceFlow id="FlowSendConfirmationEmail" sourceRef="FrontendValidation" targetRef="SendConfirmationEmail" />
+    
+    <!-- Email Submission -->
+    <bpmn:startEvent id="StartEmailSubmission" name="Email Submission">
+      <bpmn:outgoing>FlowEmailIngestion</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="EmailIngestionService" name="Email Ingestion & Parsing">
+      <bpmn:incoming>FlowEmailIngestion</bpmn:incoming>
+      <bpmn:outgoing>FlowValidDataToFastAPI</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="SendAcknowledgmentEmail" name="Send Acknowledgment Email">
+      <bpmn:incoming>FlowSendAcknowledgmentEmail</bpmn:incoming>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="FlowEmailIngestion" sourceRef="StartEmailSubmission" targetRef="EmailIngestionService" />
+    <bpmn:sequenceFlow id="FlowSendAcknowledgmentEmail" sourceRef="EmailIngestionService" targetRef="SendAcknowledgmentEmail" />
+    
+    <!-- FastAPI Ingestion -->
+    <bpmn:task id="FastAPIIngestion" name="FastAPI Data Validation" >
+      <bpmn:incoming>FlowValidDataToFastAPI</bpmn:incoming>
+      <bpmn:outgoing>FlowMessageToQueue</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="FlowMessageToQueue" sourceRef="FastAPIIngestion" targetRef="RabbitMQQueue" />
+    
+    <!-- RabbitMQ Queue -->
+    <bpmn:task id="RabbitMQQueue" name="Queue Message" >
+      <bpmn:incoming>FlowMessageToQueue</bpmn:incoming>
+      <bpmn:outgoing>FlowMessageToCelery</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="FlowMessageToCelery" sourceRef="RabbitMQQueue" targetRef="CeleryWorker" />
+    
+    <!-- Celery Worker -->
+    <bpmn:task id="CeleryWorker" name="Celery Worker Processing" >
+      <bpmn:incoming>FlowMessageToCelery</bpmn:incoming>
+      <bpmn:outgoing>FlowValidationAndReportGeneration</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="FlowValidationAndReportGeneration" sourceRef="CeleryWorker" targetRef="ReportGeneration" />
+    
+    <!-- Report Generation -->
+    <bpmn:task id="ReportGeneration" name="Report Generation (PDF/DOCX)" >
+      <bpmn:incoming>FlowValidationAndReportGeneration</bpmn:incoming>
+      <bpmn:outgoing>FlowSaveDocument</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="FlowSaveDocument" sourceRef="ReportGeneration" targetRef="DocumentStorage" />
+    
+    <!-- Document Storage -->
+    <bpmn:task id="DocumentStorage" name="Store Document in DB/Cloud" >
+      <bpmn:incoming>FlowSaveDocument</bpmn:incoming>
+      <bpmn:outgoing>FlowSendReportLink</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="FlowSendReportLink" sourceRef="DocumentStorage" targetRef="SendReportEmail" />
+    
+    <!-- Send Report Email -->
+    <bpmn:task id="SendReportEmail" name="Send Report Email to User">
+      <bpmn:incoming>FlowSendReportLink</bpmn:incoming>
+    </bpmn:task>
+    
+    <!-- Event Handling -->
+    <bpmn:task id="EventHandling" name="Event Handling (Missing Docs, Errors)">
+      <bpmn:incoming>FlowErrorEvent</bpmn:incoming>
+    </bpmn:task>
+    
+    <!-- Audit Logs -->
+    <bpmn:task id="AuditLogs" name="Log Event in Audit Logs" >
+      <bpmn:incoming>FlowAuditLog</bpmn:incoming>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="FlowAuditLog" sourceRef="FastAPIIngestion" targetRef="AuditLogs" />
+    <bpmn:sequenceFlow id="FlowAuditLogCelery" sourceRef="CeleryWorker" targetRef="AuditLogs" />
+    <bpmn:sequenceFlow id="FlowAuditLogReport" sourceRef="ReportGeneration" targetRef="AuditLogs" />
+    <bpmn:sequenceFlow id="FlowAuditLogDocument" sourceRef="DocumentStorage" targetRef="AuditLogs" />
+
+    <!-- Monitoring & Alerts -->
+    <bpmn:task id="MonitoringAlerts" name="Monitoring & Alerts (Prometheus, Grafana)" >
+      <bpmn:incoming>FlowMonitoringAlerts</bpmn:incoming>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="FlowMonitoringAlerts" sourceRef="ReportGeneration" targetRef="MonitoringAlerts" />
+    <bpmn:sequenceFlow id="FlowMonitoringAlerts" sourceRef="CeleryWorker" targetRef="MonitoringAlerts" />
+
+    <!-- End Event -->
+    <bpmn:endEvent id="EndEvent" name="End of Process">
+      <bpmn:incoming>FlowMonitoringAlerts</bpmn:incoming>
+    </bpmn:endEvent>
+    
+  </bpmn:process>
+</bpmn:definitions>

@@ -1,0 +1,3 @@
+# Lineage
+
+Mergefolio is an independently implemented, intentionally narrower successor in spirit to [docx-mailmerge](https://github.com/Bouke/docx-mailmerge), by Bouke Haarsma and contributors (Copyright (C) 2012 Bouke Haarsma, MIT). The original project was archived on 16 April 2022. Its author directed users to the community continuation [docx-mailmerge2](https://pypi.org/project/docx-mailmerge2/), which remains a distinct project. No endorsement or official succession is claimed. No upstream implementation was copied; the familiar `MERGEFIELD` and repeat-row concepts are retained in homage. See the upstream repository for its original copyright and license.
